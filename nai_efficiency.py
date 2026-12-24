@@ -8,10 +8,11 @@ Model:
   where x(theta) is the chord length through the back face (L / cos(theta))
   or side wall (R / sin(theta) - d / cos(theta)).
 
-Data:
-  Representative NIST XCOM total mass attenuation coefficients (without
-  coherent scattering) for NaI with the Iodine K-edge at 33.17 keV,
-  interpolated in log-log space.
+Data (v1.0.1):
+  Exact NIST XCOM total mass attenuation coefficients (without coherent
+  scattering, cm^2/g) for NaI (Z=11: 0.153373, Z=53: 0.846627) across the
+  full 20 keV - 3 MeV grid, split across the Iodine K-edge (33.17 keV) for
+  accurate log-log interpolation.
 
 Interactive web version:
   https://atrscintillator.com/nai-detector-efficiency-calculator/
@@ -26,41 +27,74 @@ from typing import Dict, List, Tuple
 NAI_DENSITY_G_CM3 = 3.67
 IODINE_K_EDGE_KEV = 33.17
 
-# (energy_keV, mu_over_rho_cm2_g) for NaI, total attenuation without coherent scattering
-# Split across the Iodine K-edge (33.17 keV) for accurate log-log interpolation.
+# Exact NIST XCOM total attenuation WITHOUT coherent scattering (cm^2/g) for NaI
 NAI_MU_RHO_BELOW_K: List[Tuple[float, float]] = [
-    (20.0, 21.80),
-    (30.0, 7.12),
-    (33.169, 5.42),
+    (20.0, 20.71),
+    (30.0, 6.714),
+    (33.169, 5.081),
 ]
 
 NAI_MU_RHO_ABOVE_K: List[Tuple[float, float]] = [
-    (33.170, 30.80),
-    (40.0, 19.10),
-    (50.0, 10.60),
-    (59.54, 6.62),
-    (60.0, 6.48),
-    (80.0, 3.01),
-    (100.0, 1.65),
-    (122.06, 0.995),
-    (150.0, 0.605),
-    (200.0, 0.326),
-    (300.0, 0.166),
-    (356.01, 0.132),
-    (400.0, 0.116),
-    (500.0, 0.0942),
-    (511.0, 0.0924),
-    (600.0, 0.0802),
-    (661.66, 0.0736),
-    (800.0, 0.0660),
-    (1000.0, 0.0581),
-    (1173.23, 0.0531),
-    (1250.0, 0.0512),
-    (1332.49, 0.0493),
-    (1460.82, 0.0470),
-    (1500.0, 0.0464),
-    (2000.0, 0.0412),
-    (3000.0, 0.0366),
+    (33.170, 29.87),
+    (40.0, 18.35),
+    (50.0, 10.18),
+    (60.0, 6.228),
+    (80.0, 2.863),
+    (100.0, 1.576),
+    (122.1, 0.9387),
+    (140.0, 0.6681),
+    (150.0, 0.5663),
+    (200.0, 0.3020),
+    (300.0, 0.1534),
+    (400.0, 0.1100),
+    (500.0, 0.09035),
+    (511.0, 0.08883),
+    (600.0, 0.07901),
+    (661.7, 0.07397),
+    (800.0, 0.06571),
+    (1000.0, 0.05762),
+    (1022.0, 0.05687),
+    (1250.0, 0.05086),
+    (1332.5, 0.04921),
+    (1500.0, 0.04644),
+    (2000.0, 0.04119),
+    (2044.0, 0.04087),
+    (3000.0, 0.03668),
+]
+
+# Exact NIST XCOM total attenuation WITH coherent scattering (cm^2/g) for NaI
+NAI_MU_RHO_WITH_COH_BELOW_K: List[Tuple[float, float]] = [
+    (20.0, 21.85),
+    (30.0, 7.358),
+    (33.169, 5.636),
+]
+
+NAI_MU_RHO_WITH_COH_ABOVE_K: List[Tuple[float, float]] = [
+    (33.170, 30.42),
+    (40.0, 18.77),
+    (50.0, 10.48),
+    (60.0, 6.450),
+    (80.0, 2.999),
+    (100.0, 1.669),
+    (122.1, 1.004),
+    (140.0, 0.7189),
+    (150.0, 0.6112),
+    (200.0, 0.3285),
+    (300.0, 0.1658),
+    (400.0, 0.1171),
+    (500.0, 0.09497),
+    (511.0, 0.09326),
+    (600.0, 0.08225),
+    (661.7, 0.07664),
+    (800.0, 0.06755),
+    (1000.0, 0.05881),
+    (1022.0, 0.05801),
+    (1250.0, 0.05162),
+    (1332.5, 0.04988),
+    (1500.0, 0.04697),
+    (2000.0, 0.04149),
+    (2044.0, 0.04115),
+    (3000.0, 0.03681),
 ]
 
 NUCLIDE_PRESETS: Dict[str, Tuple[float, float]] = {
@@ -91,9 +125,12 @@ def log_log_interp(energy_kev: float, table: List[Tuple[float, float]]) -> float
     return table[-1][1]
 
 
-def nai_linear_attenuation_cm1(energy_kev: float) -> float:
+def nai_linear_attenuation_cm1(energy_kev: float, with_coherent: bool = False) -> float:
     """Return NaI(Tl) linear attenuation coefficient mu in cm^-1."""
-    table = NAI_MU_RHO_BELOW_K if energy_kev < IODINE_K_EDGE_KEV else NAI_MU_RHO_ABOVE_K
+    if with_coherent:
+        table = NAI_MU_RHO_WITH_COH_BELOW_K if energy_kev < IODINE_K_EDGE_KEV else NAI_MU_RHO_WITH_COH_ABOVE_K
+    else:
+        table = NAI_MU_RHO_BELOW_K if energy_kev < IODINE_K_EDGE_KEV else NAI_MU_RHO_ABOVE_K
     mu_over_rho = log_log_interp(energy_kev, table)
     return mu_over_rho * NAI_DENSITY_G_CM3
 
@@ -125,7 +162,7 @@ def compute_nai_efficiency(
     r_cm = (diameter_mm / 10.0) / 2.0
     l_cm = length_mm / 10.0
     d_cm = distance_mm / 10.0
-    mu = nai_linear_attenuation_cm1(energy_kev)
+    mu = nai_linear_attenuation_cm1(energy_kev, with_coherent=False)
 
     theta_1 = math.atan2(r_cm, d_cm + l_cm)
     theta_2 = math.pi / 2.0 if d_cm == 0.0 else math.atan2(r_cm, d_cm)
@@ -181,7 +218,7 @@ def main() -> None:
     if args.activity_bq is not None:
         cps = args.activity_bq * emission_prob * res["total_efficiency"]
         print(f"Est. interactions/s (activity={args.activity_bq:g} Bq, I_gamma={emission_prob:.4f}): {cps:.2f} cps")
-    print("Note: Total interaction efficiency of bare crystal (not full-energy peak efficiency).")
+    print("Note: Total interaction efficiency of bare crystal using NIST XCOM without coherent scattering (not photopeak efficiency).")
 
 
 if __name__ == "__main__":

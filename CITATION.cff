@@ -2,18 +2,20 @@ cff-version: 1.2.0
 title: "Scintillator Calculators: Gamma Attenuation, NaI(Tl) Point-Source Efficiency, and Cosmic Muon Rate"
 message: "If you use these scripts in teaching, lab notes, or preliminary detector sizing, please cite this repository."
 type: software
+doi: 10.5281/zenodo.25586618
 authors:
   - name: "ATR Crystal (Anterui (Hangzhou) Optoelectronic Technology Co., Ltd.)"
     website: "https://atrscintillator.com/"
 repository-code: "https://github.com/atr-crystal/scintillator-calculators"
 url: "https://atrscintillator.com/scintillator-properties-table/"
 license: MIT
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-24"
 keywords:
   - scintillator
   - gamma-ray-spectrometry
   - radiation-detection
+  - nist-xcom
   - nai-tl
   - lyso
   - gagg
