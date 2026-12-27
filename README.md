@@ -6,7 +6,7 @@ Lightweight, zero-dependency Python 3 scripts for quick first-order radiation de
 
 1. **Gamma-Ray Narrow-Beam Attenuation & Thickness (`scintillator_thickness.py`)** — Compares narrow-beam interaction probability, linear attenuation coefficient, attenuation length, and required thickness (50%, 90%, or custom target) across **NaI(Tl)**, **LYSO(Ce)**, **GAGG(Ce)**, and **PVT plastic scintillator** from 20 keV to 3 MeV using exact NIST XCOM mass attenuation coefficients (with optional `--with-coherent` mode).
 2. **NaI(Tl) Axial Point-Source Total Efficiency (`nai_efficiency.py`)** — Computes total interaction efficiency, geometric efficiency, and intrinsic efficiency for an isotropic axial point source facing a bare cylindrical NaI(Tl) crystal using Simpson numerical integration and exact NIST XCOM data (without coherent scattering).
-3. **Sea-Level Cosmic-Ray Muon Rate (`cosmic_muon_rate.py`)** — Estimates single-paddle sea-level cosmic muon count rates and basic two-paddle vertical coincidence geometry factors using the standard zenith distribution $I(\theta) = I_0 \cos^2\theta$.
+3. **Sea-Level Cosmic-Ray Muon Rate (`cosmic_muon_rate.py`)** — Estimates single-paddle sea-level cosmic muon crossing rates (top face + vertical side walls) and two-paddle vertical coincidence rates using the standard zenith distribution $I(\theta) = I_0 \cos^2\theta$.
 
 These open-source scripts accompany the free browser-based calculators and reference dataset maintained by **ATR Crystal** (*Anterui (Hangzhou) Optoelectronic Technology Co., Ltd.*, a radiation scintillation crystal and plastic scintillator supplier — distinct from FTIR attenuated total reflectance optics):
 
@@ -46,7 +46,7 @@ Includes common gamma-ray presets (`Am-241`, `Co-57`, `Ba-133`, `Na-22`, `Cs-137
 python cosmic_muon_rate.py --length-cm 100 --width-cm 25 --thickness-cm 2
 ```
 
-Estimates sea-level cosmic muon rate on a horizontal plastic scintillator paddle (and optional two-paddle telescope separation with `--separation-cm`).
+Estimates sea-level cosmic muon crossing rate on a horizontal plastic scintillator paddle (top face $\frac{\pi}{2} I_0 L W$ plus four side walls $\frac{\pi}{4} I_0 (L+W) H$, and optional two-paddle telescope separation with `--separation-cm`).
 
 ---
 
@@ -56,25 +56,31 @@ Estimates sea-level cosmic muon rate on a horizontal plastic scintillator paddle
 
 Using exact NIST XCOM total mass attenuation coefficients (without coherent scattering) and Simpson integration over the polar angle:
 
-| Geometry & Energy | `nai_efficiency.py` (`v1.0.1`) | Literature Reference |
+| Geometry & Energy | `nai_efficiency.py` (`v1.0.2`) | Literature Reference |
 |---|---:|---|
 | Contact (d = 0 cm), 661.66 keV | `0.365` | Vegors et al. (IDO-16370, 1958): `0.362` |
 | Contact (d = 0 cm), 1332.49 keV | `0.294` | Vegors et al. (IDO-16370, 1958): `0.293` |
 | d = 10 cm, 661.66 keV | `0.0201` | Heath (IDO-16880-1, 1964): `0.0198` (literature range `0.0183-0.0207`) |
 | d = 10 cm, 1332.49 keV | `0.0164` | Heath (IDO-16880-1, 1964): `0.0162` (literature range `0.0162-0.0169`) |
 
-### Changelog (`v1.0.1`)
+### Changelog
 
+#### `v1.0.2`
+- **Bug fix (`cosmic_muon_rate.py`)**: Corrected the single-paddle vertical side-wall crossing coefficient from `4/3` to `pi/4` (`4 * integral_0^(pi/2) cos^2(theta) sin^2(theta) dtheta = pi/4`, accounting for both the vertical-wall projection `sin(theta)` and the solid-angle factor `sin(theta)`). Top-face and two-paddle coincidence rates are unaffected.
+- **Boundary fix (`nai_efficiency.py`, `scintillator_thickness.py`)**: Closed the `0.001 keV` K-edge interpolation gap just below `33.17 keV` (I), `50.24 keV` (Gd), and `63.31 keV` (Lu).
+- **Documentation (`README.md`)**: Clarified that $I_0 = 70\text{ m}^{-2}\text{s}^{-1}\text{sr}^{-1}$ integrates to a horizontal planar flux of $(\pi/2) I_0 \approx 110\text{ m}^{-2}\text{s}^{-1} \approx 0.66\text{ cm}^{-2}\text{min}^{-1}$, distinct from the commonly quoted `~1 cm^-2 min^-1` horizontal rule of thumb.
+
+#### `v1.0.1`
 - Replaced approximate attenuation-grid entries in `scintillator_thickness.py` and `nai_efficiency.py` with exact NIST XCOM tables across the full `20 keV - 3 MeV` grid (`NaI`, `Lu9YSi5O25`, `Gd3Al2Ga3O12`, `C9H10`).
 - Unified reference densities with the ATR reference dataset (`LYSO(Ce) = 7.20 g/cm^3`, `GAGG(Ce) = 6.63 g/cm^3`, `NaI(Tl) = 3.67 g/cm^3`, `PVT = 1.023 g/cm^3`).
-- Added `--with-coherent` CLI option to `scintillator_thickness.py` so users can switch explicitly between energy-depositing attenuation (without coherent scattering, default) and narrow-beam total attenuation (with coherent scattering).
+- Added `--with-coherent` CLI option to `scintillator_thickness.py`.
 
 ### Important Scope & Limitations
 
 - **Total interaction vs. full-energy peak (photopeak) efficiency**: Both `scintillator_thickness.py` and `nai_efficiency.py` compute **interaction probability / total efficiency**, not full-energy peak efficiency (which is lower because Compton-scattered photons can escape the crystal).
 - **Bare crystal assumption**: Housing walls, optical windows, and reflectors are excluded. For low-energy gamma rays (e.g., 60 keV), a 0.5 mm aluminum housing can attenuate roughly 4% of incident photons.
 - **No off-axis, extended-source, well-type, coincidence-summing, or dead-time corrections**: Use Monte Carlo transport codes (Geant4, MCNP, FLUKA) for final detector calibration.
-- **Cosmic muon rate**: Uses standard sea-level vertical intensity ($I_0 \approx 70\text{ m}^{-2}\text{s}^{-1}\text{sr}^{-1}$, integrated horizontal flux $\approx 1\text{ cm}^{-2}\text{min}^{-1}$) and neglects altitude, geomagnetic latitude, overburden shielding, and electronic trigger thresholds.
+- **Cosmic muon rate**: Default $I_0 = 70\text{ m}^{-2}\text{s}^{-1}\text{sr}^{-1}$ (`0.0070 cm^-2 s^-1 sr^-1`) yields an integrated horizontal planar muon flux of $(\pi/2) I_0 \approx 110\text{ m}^{-2}\text{s}^{-1} \approx 0.66\text{ cm}^{-2}\text{min}^{-1}$. The commonly quoted `~1 cm^-2 min^-1` horizontal rule of thumb corresponds to `I_0 ~ 106 m^-2 s^-1 sr^-1` under this $\cos^2\theta$ model (adjustable with `--i0`). Neglects altitude, geomagnetic latitude, overburden shielding, corner-clipping path-length cuts, and electronic trigger thresholds.
 
 ---
 

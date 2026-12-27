@@ -1,7 +1,7 @@
 """Narrow-beam gamma-ray attenuation and scintillator thickness calculator.
 
 Compares four core scintillator materials from 20 keV to 3 MeV using exact
-NIST XCOM mass attenuation coefficients (v1.0.1):
+NIST XCOM mass attenuation coefficients (v1.0.2):
   - NaI(Tl) (NaI, density 3.67 g/cm^3)
   - LYSO(Ce) (Lu1.8Y0.2SiO5 / Lu9YSi5O25, density 7.20 g/cm^3)
   - GAGG(Ce) (Gd3Al2Ga3O12, density 6.63 g/cm^3)
@@ -41,10 +41,10 @@ MATERIAL_DATA: Dict[str, Dict] = {
             (40.0, 6.731),
             (50.0, 3.677),
             (60.0, 2.256),
-            (63.309, 1.957),
+            (63.31, 1.957),
         ],
         "wo_above": [
-            (63.310, 9.230),
+            (63.31, 9.230),
             (80.0, 5.041),
             (100.0, 2.831),
             (122.1, 1.695),
@@ -73,10 +73,10 @@ MATERIAL_DATA: Dict[str, Dict] = {
             (40.0, 7.289),
             (50.0, 4.071),
             (60.0, 2.551),
-            (63.309, 2.227),
+            (63.31, 2.227),
         ],
         "with_above": [
-            (63.310, 9.500),
+            (63.31, 9.500),
             (80.0, 5.226),
             (100.0, 2.957),
             (122.1, 1.784),
@@ -108,10 +108,10 @@ MATERIAL_DATA: Dict[str, Dict] = {
             (30.0, 9.997),
             (40.0, 4.518),
             (50.0, 2.454),
-            (50.239, 2.423),
+            (50.24, 2.423),
         ],
         "wo_above": [
-            (50.240, 9.968),
+            (50.24, 9.968),
             (60.0, 6.257),
             (80.0, 2.957),
             (100.0, 1.657),
@@ -140,10 +140,10 @@ MATERIAL_DATA: Dict[str, Dict] = {
             (30.0, 10.59),
             (40.0, 4.901),
             (50.0, 2.724),
-            (50.239, 2.691),
+            (50.24, 2.691),
         ],
         "with_above": [
-            (50.240, 10.24),
+            (50.24, 10.24),
             (60.0, 6.459),
             (80.0, 3.082),
             (100.0, 1.742),

@@ -1,18 +1,24 @@
 """Sea-level cosmic-ray muon rate estimator for plastic scintillator paddles.
 
 Model:
-  Standard sea-level angular muon intensity:
+  Standard sea-level angular muon intensity (per unit area perpendicular to
+  the trajectory):
       I(theta) = I_0 * cos^2(theta)
-  with I_0 = 70 m^-2 s^-1 sr^-1 (giving an integrated horizontal planar flux of
-  J_h = integral I_0 cos^2(theta) cos(theta) dOmega = (pi/2) * I_0 ~ 110 m^-2 s^-1
-  ~ 0.66 cm^-2 min^-1, or ~1 cm^-2 min^-1 including total sea-level charged
-  particles; here we report the pure cos^2(theta) horizontal flux and allow
-  user scaling via --i0).
+  with default I_0 = 70 m^-2 s^-1 sr^-1 (= 0.0070 cm^-2 s^-1 sr^-1), giving an
+  integrated horizontal planar flux of:
+      J_h = integral I_0 cos^2(theta) cos(theta) dOmega = (pi / 2) * I_0
+          ~ 110 m^-2 s^-1 ~ 0.66 cm^-2 min^-1
+  (The commonly quoted ~1 cm^-2 min^-1 horizontal rule of thumb corresponds to
+  I_0 ~ 106 m^-2 s^-1 sr^-1 under this cos^2(theta) model; users can scale
+  via --i0.)
 
-  For a single horizontal rectangular paddle (L x W x H), side-wall entry from
-  inclined muons also contributes:
+  For a single horizontal rectangular paddle (L x W x H), every downward
+  straight ray intersecting the convex box enters through either the top face
+  or one of the four vertical side walls (zero double counting):
       R_top  = (pi / 2) * I_0 * (L * W)
-      R_side = (4 / 3) * I_0 * (L + W) * H    (exact integral of cos^2(theta) sin(theta) |cos(phi)|)
+      R_side = (pi / 4) * I_0 * (L + W) * H
+               (exact integral: 4 * integral_0^(pi/2) cos^2(theta) sin^2(theta) dtheta = pi / 4;
+                one sin(theta) from vertical-wall projection, one sin(theta) from dOmega)
 
   For two identical aligned horizontal paddles separated vertically by gap D,
   the coincidence rate is estimated by 2D numerical integration over zenith
@@ -44,7 +50,7 @@ def single_paddle_muon_rate(
 
     area_top = length_cm * width_cm
     rate_top_hz = (math.pi / 2.0) * i0_cm2_s_sr * area_top
-    rate_side_hz = (4.0 / 3.0) * i0_cm2_s_sr * (length_cm + width_cm) * thickness_cm
+    rate_side_hz = (math.pi / 4.0) * i0_cm2_s_sr * (length_cm + width_cm) * thickness_cm
     total_hz = rate_top_hz + rate_side_hz
     return {
         "area_cm2": area_top,

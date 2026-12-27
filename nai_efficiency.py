@@ -8,11 +8,11 @@ Model:
   where x(theta) is the chord length through the back face (L / cos(theta))
   or side wall (R / sin(theta) - d / cos(theta)).
 
-Data (v1.0.1):
+Data (v1.0.2):
   Exact NIST XCOM total mass attenuation coefficients (without coherent
   scattering, cm^2/g) for NaI (Z=11: 0.153373, Z=53: 0.846627) across the
-  full 20 keV - 3 MeV grid, split across the Iodine K-edge (33.17 keV) for
-  accurate log-log interpolation.
+  full 20 keV - 3 MeV grid, split cleanly across the Iodine K-edge (33.17 keV)
+  for gap-free log-log interpolation.
 
 Interactive web version:
   https://atrscintillator.com/nai-detector-efficiency-calculator/
@@ -31,11 +31,11 @@ IODINE_K_EDGE_KEV = 33.17
 NAI_MU_RHO_BELOW_K: List[Tuple[float, float]] = [
     (20.0, 20.71),
     (30.0, 6.714),
-    (33.169, 5.081),
+    (33.17, 5.081),
 ]
 
 NAI_MU_RHO_ABOVE_K: List[Tuple[float, float]] = [
-    (33.170, 29.87),
+    (33.17, 29.87),
     (40.0, 18.35),
     (50.0, 10.18),
     (60.0, 6.228),
@@ -66,11 +66,11 @@ NAI_MU_RHO_ABOVE_K: List[Tuple[float, float]] = [
 NAI_MU_RHO_WITH_COH_BELOW_K: List[Tuple[float, float]] = [
     (20.0, 21.85),
     (30.0, 7.358),
-    (33.169, 5.636),
+    (33.17, 5.636),
 ]
 
 NAI_MU_RHO_WITH_COH_ABOVE_K: List[Tuple[float, float]] = [
-    (33.170, 30.42),
+    (33.17, 30.42),
     (40.0, 18.77),
     (50.0, 10.48),
     (60.0, 6.450),
